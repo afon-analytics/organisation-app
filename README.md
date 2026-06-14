@@ -51,17 +51,9 @@ create table if not exists public.captures (
 create index if not exists captures_created_at_idx
   on public.captures (created_at desc);
 
--- Row Level Security is on, with a single open policy.
--- This is a single-user app with no login yet, so the public "anon" key is
--- allowed full access. See the security note below before deploying publicly.
-alter table public.captures enable row level security;
-
-create policy "Open access to captures"
-  on public.captures
-  for all
-  to anon
-  using (true)
-  with check (true);
+-- Single-user personal app, no login: RLS is left off, so the public "anon"
+-- key has direct read/write access to this table. See the security note below.
+alter table public.captures disable row level security;
 
 -- Enable realtime sync across devices for this table.
 alter publication supabase_realtime add table public.captures;
@@ -74,12 +66,12 @@ In **Project Settings → API**, copy:
 - **Project URL** → `VITE_SUPABASE_URL`
 - the **anon / public (publishable)** key → `VITE_SUPABASE_ANON_KEY`
 
-> **Security note.** Because there's no login yet, the policy above lets anyone
-> with your project URL + anon key read and write `captures`. The anon key ships
-> inside the frontend bundle, so treat any deployed URL as effectively public.
-> For private personal use, keep the deployed URL to yourself (or don't deploy
-> publicly) until we add accounts/login in a later step — at which point we'll
-> tighten the policy to `auth.uid()`.
+> **Security note.** This is a personal, single-user app with no login, so RLS
+> is left off and the public anon key has full access to `captures`. The anon
+> key ships inside the frontend bundle, so anyone with your deployed URL could
+> read and write your captures. That's fine for local/personal use — just keep
+> the URL to yourself and avoid deploying it on a public address. If you ever
+> want it locked down, we can add accounts and turn RLS back on later.
 
 ---
 
@@ -165,5 +157,6 @@ Any static host works (Vercel, Netlify, Cloudflare Pages, etc.):
 
 ## What's next (not built yet)
 
-Accounts/login, then the rest of the organiser (tasks, notes, scheduling…). The
-code is structured so Capture stays a self-contained screen as more get added.
+The rest of the organiser (tasks, notes, scheduling…). The code is structured so
+Capture stays a self-contained screen as more get added. Accounts/login can come
+later if you ever want to lock the data down or share across users.
